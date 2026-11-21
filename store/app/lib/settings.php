@@ -7,7 +7,7 @@ function setting_defaults(): array
         // Business
         'business_name' => 'Setwel Africa',
         'legal_name' => 'Setwel Africa (Pty) Ltd',
-        'registration_number' => '',
+        'registration_number' => '2016/294419/07',
         'tagline' => 'Printers, ink, toner & office technology — delivered nationwide',
         'site_url' => '',
         'email' => 'sa@setwelafrica.com',

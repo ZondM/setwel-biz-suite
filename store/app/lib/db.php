@@ -138,7 +138,7 @@ function schema_sql(): array
     return $out;
 }
 
-const SCHEMA_VERSION = '6';
+const SCHEMA_VERSION = '7';
 
 /** Columns added after the first release: added to older databases automatically. */
 function schema_upgrades(): array
@@ -170,6 +170,8 @@ function upgrade_schema(): void
             db()->exec("ALTER TABLE $table ADD COLUMN $col $def");
         }
     }
+    setting_save('phone', SALES_NUMBER);
+    setting_save('whatsapp', SALES_NUMBER);
     if ((string)setting('cron_key') === '') {
         setting_save('cron_key', bin2hex(random_bytes(6)));
     }

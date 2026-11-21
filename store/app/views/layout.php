@@ -143,6 +143,7 @@ $orgSchema = [
         <ul>
           <li><a href="tel:<?= e(preg_replace('/\s+/', '', setting('phone'))) ?>"><?= e(setting('phone')) ?></a></li>
           <li><a href="https://wa.me/<?= e($wa) ?>" target="_blank" rel="noopener">WhatsApp <?= e(setting('whatsapp')) ?></a></li>
+          <?php if (setting('phone2') && preg_replace('/\D/', '', setting('phone2')) !== preg_replace('/\D/', '', SALES_NUMBER)): ?><li>Alternative: <a href="tel:<?= e(preg_replace('/\s+/', '', setting('phone2'))) ?>"><?= e(setting('phone2')) ?></a></li><?php endif; ?>
           <li><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></li>
           <li><?= nl2br(e(setting('address'))) ?></li>
           <li><?= e(setting('hours')) ?></li>

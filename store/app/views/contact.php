@@ -6,7 +6,7 @@
       <h1>Contact us</h1>
       <div class="contact-cards">
         <a class="contact-card" href="https://wa.me/<?= e($wa) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 24) ?><span><strong>WhatsApp</strong><?= e(setting('whatsapp')) ?> — quickest reply</span></a>
-        <a class="contact-card" href="tel:<?= e(preg_replace('/\s+/', '', setting('phone'))) ?>"><?= icon('phone', 24) ?><span><strong>Phone</strong><?= e(setting('phone')) ?><?= setting('phone2') ? ' · ' . e(setting('phone2')) : '' ?></span></a>
+        <a class="contact-card" href="tel:<?= e(preg_replace('/\s+/', '', setting('phone'))) ?>"><?= icon('phone', 24) ?><span><strong>Phone</strong><?= e(setting('phone')) ?><?= setting('phone2') && preg_replace('/\D/', '', setting('phone2')) !== preg_replace('/\D/', '', SALES_NUMBER) ? '<small style="display:block;font-weight:400">Alternative: ' . e(setting('phone2')) . '</small>' : '' ?></span></a>
         <a class="contact-card" href="mailto:<?= e(setting('email')) ?>"><?= icon('mail', 24) ?><span><strong>Email</strong><?= e(setting('email')) ?></span></a>
         <div class="contact-card"><?= icon('map', 24) ?><span><strong>Address</strong><?= nl2br(e(setting('address'))) ?></span></div>
         <div class="contact-card"><?= icon('clock', 24) ?><span><strong>Hours</strong><?= e(setting('hours')) ?></span></div>

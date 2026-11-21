@@ -96,8 +96,14 @@ function settings_all(): array
     return $cache;
 }
 
+/** The number the sales team monitors. Always the main phone AND the WhatsApp number on every page, email, PDF and in the assistant. */
+const SALES_NUMBER = '082 082 9050';
+
 function setting(string $key, $default = '')
 {
+    if ($key === 'phone' || $key === 'whatsapp') {
+        return SALES_NUMBER;
+    }
     $all = settings_all();
     return $all[$key] ?? $default;
 }

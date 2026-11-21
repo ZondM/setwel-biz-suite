@@ -2,7 +2,7 @@
 Run:  python3 build-guides-html.py   (needs: pip install markdown)"""
 import markdown, re
 
-files = ['0-START-HERE', '1-INSTALL-ON-REGISTERDOMAIN', '2-MONTHLY-UPDATE-GUIDE', '3-LAUNCH-CHECKLIST', '4-COSTS-AND-LIMITS']
+files = ['0-START-HERE', '1-INSTALL-ON-REGISTERDOMAIN', '2-MONTHLY-UPDATE-GUIDE', '3-LAUNCH-CHECKLIST', '4-COSTS-AND-LIMITS', '5-WHATSAPP-BUSINESS']
 ids = ['start', 'install', 'monthly', 'launch', 'costs']
 names = ['Start here', '1. Install on registerdomain', '2. Monthly updates', '3. Launch checklist', '4. Costs & limits']
 anchor = {f + '.md': '#' + i for f, i in zip(files, ids)}

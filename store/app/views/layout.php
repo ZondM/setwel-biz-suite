@@ -22,6 +22,8 @@ $orgSchema = [
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($pageTitle) ?></title>
 <meta name="description" content="<?= e(excerpt($desc, 160)) ?>">
+<?php foreach (google_verification_codes() as $gv): ?><meta name="google-site-verification" content="<?= e($gv) ?>">
+<?php endforeach; ?>
 <link rel="canonical" href="<?= e($canonical) ?>">
 <?php if (!empty($meta['robots'])): ?><meta name="robots" content="<?= e($meta['robots']) ?>"><?php endif; ?>
 <meta property="og:site_name" content="<?= e($biz) ?>">

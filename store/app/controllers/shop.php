@@ -161,6 +161,19 @@ function product_page(string $slug): void
         if (sale_active($p) && $p['sale_ends']) {
             $offer['priceValidUntil'] = $p['sale_ends'];
         }
+        $offer['shippingDetails'] = [
+            '@type' => 'OfferShippingDetails',
+            'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => number_format(delivery_fee($price, 'courier'), 2, '.', ''), 'currency' => 'ZAR'],
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'ZA'],
+            'deliveryTime' => ['@type' => 'ShippingDeliveryTime',
+                'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY'],
+                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 2, 'maxValue' => 5, 'unitCode' => 'DAY']],
+        ];
+        $offer['hasMerchantReturnPolicy'] = [
+            '@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'ZA',
+            'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow', 'merchantReturnDays' => 7,
+            'returnMethod' => 'https://schema.org/ReturnByMail', 'returnFees' => 'https://schema.org/ReturnShippingFees',
+        ];
         $schema['offers'] = $offer;
     }
     $crumbs = [['Shop', url('shop')]];

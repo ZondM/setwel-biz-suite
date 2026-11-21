@@ -138,7 +138,7 @@ function schema_sql(): array
     return $out;
 }
 
-const SCHEMA_VERSION = '7';
+const SCHEMA_VERSION = '8';
 
 /** Columns added after the first release: added to older databases automatically. */
 function schema_upgrades(): array
@@ -170,6 +170,8 @@ function upgrade_schema(): void
             db()->exec("ALTER TABLE $table ADD COLUMN $col $def");
         }
     }
+    q("UPDATE settings SET svalue = REPLACE(svalue, 'on orders over R2 500', 'on orders of R2 500 or more') WHERE skey = 'announcement'");
+    q("UPDATE banners SET subtitle = REPLACE(subtitle, 'Free delivery over R2 500.', 'Free delivery on orders of R2 500 or more.')");
     setting_save('phone', SALES_NUMBER);
     setting_save('whatsapp', SALES_NUMBER);
     if ((string)setting('cron_key') === '') {

@@ -35,6 +35,8 @@ $wa = wa_number(setting('whatsapp'));
           <div>
             <span class="p-price"><?= money($price) ?></span>
             <?php if ($sale): ?><span class="price-old"><?= money($p['price']) ?></span> <span class="p-save">Save <?= money((float)$p['price'] - $price, false) ?></span><?php endif; ?>
+            <?php $thr = (float)setting('free_delivery_threshold'); ?>
+            <div class="p-delivery"><?= icon('truck', 16) ?> <?= $thr > 0 && $price >= $thr ? '<strong>Free delivery</strong> nationwide' : '+ ' . money(setting('delivery_fee'), false) . ' courier delivery · <strong>free on orders of ' . money($thr, false) . ' or more</strong>' ?> · or free collection in Cape Town</div>
             <div class="hint"><?= setting('vat_registered') === '1' ? 'Incl. VAT' : 'Final price — no VAT added' ?><?= $sale && $p['sale_ends'] ? ' · Special ends ' . e(date('j F Y', strtotime($p['sale_ends']))) : '' ?></div>
           </div>
         <?php else: ?>

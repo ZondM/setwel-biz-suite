@@ -68,9 +68,10 @@ function setting_defaults(): array
         'ai_daily_limit' => '50',
         'ai_extra_info' => '',
         // Marketing
+        'google_verification' => '',
         'ga4_id' => '',
         'meta_pixel_id' => '',
-        'announcement' => 'Free nationwide delivery on orders over R2 500 · Collection available in Cape Town',
+        'announcement' => 'Free nationwide delivery on orders of R2 500 or more · Collection available in Cape Town',
         'home_title' => 'Setwel Africa | Printers, Ink, Toner & Office Technology in South Africa',
         'home_description' => 'Buy genuine Canon, HP, Epson, Riso and Brother printers, ink and toner cartridges, laptop bags, USB and SSD storage online. Nationwide delivery, business quotes and collection in Cape Town.',
         'social_facebook' => '',
@@ -171,4 +172,23 @@ function price_from_cost(float $cost, ?int $brandId = null, ?int $categoryId = n
         $price = ceil(round($price / $step, 6)) * $step;
     }
     return round($price, 2);
+}
+
+/** Verification codes pasted in Settings (whole <meta> tag or the bare code), cleaned. */
+function google_verification_codes(): array
+{
+    $out = [];
+    foreach (preg_split('/\r?\n/', (string)setting('google_verification')) as $line) {
+        $line = trim($line);
+        if ($line === '') {
+            continue;
+        }
+        if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $line, $m)) {
+            $line = $m[1];
+        }
+        if (preg_match('/^[A-Za-z0-9_-]{10,100}$/', $line)) {
+            $out[] = $line;
+        }
+    }
+    return array_values(array_unique($out));
 }

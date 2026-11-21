@@ -196,6 +196,7 @@ function settings_groups(): array
             'ai_extra_info' => ['Extra facts the assistant may use', 'textarea', 'e.g. trading hours, which areas you deliver same-day, payment terms for schools. One fact per line.'],
         ],
         'Marketing & SEO' => [
+            'google_verification' => ['Google verification codes', 'textarea', 'Paste the HTML tag Google gives you (Search Console or Merchant Center → "HTML tag"), one per line. The whole <meta ...> tag or just the code both work.'],
             'announcement' => ['Announcement bar (top of every page)', 'text', 'Leave blank to hide.'],
             'home_title' => ['Home page title (Google)', 'text'],
             'home_description' => ['Home page description (Google)', 'textarea'],

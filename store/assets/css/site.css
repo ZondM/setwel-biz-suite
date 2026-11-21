@@ -620,3 +620,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--n
   .chat { right: 0; bottom: 0; width: 100vw; height: 100dvh; border-radius: 0; }
 }
 @media print { .chat, .chat-open { display: none !important; } }
+
+.p-delivery { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; font-size: .9rem; color: var(--ink); }
+.p-delivery svg { color: var(--ok); }

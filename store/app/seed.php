@@ -31,7 +31,7 @@ function seed_basics(): void
     }
     db_insert('banners', [
         'title' => 'Genuine printers, ink & toner — delivered nationwide',
-        'subtitle' => 'Canon, HP, Epson, Riso and Brother for businesses, schools, government and home offices. Free delivery over R2 500.',
+        'subtitle' => 'Canon, HP, Epson, Riso and Brother for businesses, schools, government and home offices. Free delivery on orders of R2 500 or more.',
         'link_url' => '/shop', 'button_text' => 'Shop now', 'placement' => 'hero', 'active' => 1, 'sort_order' => 1, 'created_at' => now(),
     ]);
     db_insert('banners', [

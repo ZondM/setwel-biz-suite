@@ -77,8 +77,27 @@ function merchant_feed(): void
         if ($p['category_name']) {
             echo '<g:product_type>' . e($p['category_name']) . '</g:product_type>';
         }
+        if ($gpc = google_category_for($p)) {
+            echo '<g:google_product_category>' . e($gpc) . '</g:google_product_category>';
+        }
         echo '<g:shipping><g:country>ZA</g:country><g:service>Courier</g:service><g:price>' . number_format(effective_price($p) >= (float)setting('free_delivery_threshold') && (float)setting('free_delivery_threshold') > 0 ? 0 : (float)setting('delivery_fee'), 2, '.', '') . ' ZAR</g:price></g:shipping>';
         echo "</item>\n";
     }
     echo '</channel></rss>';
+}
+
+/** Google's own category for a product (text form is accepted by Merchant Center). */
+function google_category_for(array $p): string
+{
+    $map = [
+        'ink-toner' => 'Electronics > Print, Copy, Scan & Fax > Printer, Copier & Fax Machine Accessories > Printer Consumables > Toner & Inkjet Cartridges',
+        'printers-scanners' => 'Electronics > Print, Copy, Scan & Fax > Printers, Copiers & Fax Machines',
+        'labelling-tape' => 'Office Supplies > Labels & Tags',
+        'usb-ssd-hdd' => 'Electronics > Electronics Accessories > Computer Components > Storage Devices',
+        'paper-office' => 'Office Supplies',
+        'accessories' => 'Electronics > Electronics Accessories',
+        'cleaning-hygiene' => 'Home & Garden > Household Supplies > Household Cleaning Supplies',
+        'laptops-monitors-projectors' => 'Electronics > Computers',
+    ];
+    return $map[$p['category_slug'] ?? ''] ?? '';
 }

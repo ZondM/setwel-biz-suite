@@ -228,7 +228,12 @@ function products_new(int $limit = 8): array
 
 function products_related(array $p, int $limit = 4): array
 {
-    return q_all(PRODUCT_SELECT . " WHERE p.visible = 1 AND p.id <> ? AND p.category_id = ? ORDER BY p.featured DESC, p.name LIMIT $limit", [$p['id'], $p['category_id']]);
+    // Same brand and category only (an HP cartridge never suggests Brother ink); closest model numbers first.
+    preg_match('/\b(\d{2,5})/', (string)$p['name'], $m);
+    $family = $m[1] ?? '';
+    return q_all(PRODUCT_SELECT . " WHERE p.visible = 1 AND p.id <> ? AND p.category_id = ? AND p.brand_id " . ($p['brand_id'] ? '= ?' : 'IS NULL') . "
+        ORDER BY CASE WHEN ? <> '' AND p.name LIKE ? THEN 0 ELSE 1 END, p.featured DESC, p.name LIMIT $limit",
+        array_merge([$p['id'], $p['category_id']], $p['brand_id'] ? [$p['brand_id']] : [], [$family, '%' . $family . '%']));
 }
 
 /** Cartridges/supplies whose "compatible" list mentions this printer's model. */

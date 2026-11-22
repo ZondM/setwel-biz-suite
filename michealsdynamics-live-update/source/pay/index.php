@@ -6,7 +6,7 @@ require __DIR__ . '/_lib.php';
 $c = md_config();
 $bad = function ($msg) {
     md_page('Payment', '<div class="card"><h1>Payment</h1><p class="err">' . md_h($msg) . '</p>'
-        . '<p>Please contact us on WhatsApp <a href="https://wa.me/27747423962">074 742 3962</a> or email '
+        . '<p>Please contact us on WhatsApp <a href="https://wa.me/27615833802">061 583 3802</a> or email '
         . '<a href="mailto:michealsdynamicresults@gmail.com">michealsdynamicresults@gmail.com</a>.</p></div>');
     exit;
 };

@@ -58,6 +58,6 @@ md_mail($c, $c['notify_email'], "PAID: order $ref - " . md_money($amount),
 if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
     md_mail($c, $email, "Payment received - order $ref",
         "Hi $name,\n\nThank you. We received your payment of " . md_money($amount) . " for order $ref.\n"
-        . "We'll let you know when your order is on its way.\n\nMicheals Dynamics\n074 742 3962 | michealsdynamicresults@gmail.com\n"
+        . "We'll let you know when your order is on its way.\n\nMicheals Dynamics\n061 583 3802 | michealsdynamicresults@gmail.com\n"
         . "Micheals Dynamics Results (Pty) Ltd | Reg. 2024/551935/07 | SAHPRA licence 00005896MD | Not VAT registered", $c['notify_email']);
 }

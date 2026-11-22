@@ -35,7 +35,7 @@ function listing_filters(): array
 function render_listing(string $title, string $intro, array $f, array $extra = []): void
 {
     $res = product_search($f);
-    $noindex = $f['brand'] || $f['min'] !== '' || $f['max'] !== '' || $f['stock'] || $f['sort'] || $f['q'] !== '';
+    $noindex = $f['brand'] || $f['min'] !== '' || $f['max'] !== '' || $f['stock'] || $f['sort'] || $f['q'] !== '' || !$res['total']; // empty pages stay out of Google
     render('listing', array_merge([
         'title' => $title,
         'intro' => $intro,

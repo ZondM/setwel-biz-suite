@@ -69,11 +69,19 @@ $pageUrl = fn($n) => url($base, array_merge($query, ['page' => $n > 1 ? $n : nul
           </nav>
         <?php endif; ?>
       <?php else: ?>
+        <?php if (!empty($currentCategory) && trim((string)($f['q'] ?? '')) === ''): $cn = $currentCategory['name']; ?>
+        <div class="empty">
+          <h2><?= e($cn) ?> — quoted on request</h2>
+          <p class="muted">We supply <?= e(mb_strtolower($cn)) ?> to offices, schools and government on request. Send us your list (e.g. 10 boxes of A4 copy paper, files, pens) and we reply with a price and delivery date.</p>
+          <p><a class="btn btn-primary" href="<?= url('quote', ['item' => $cn . ': ']) ?>">Request a quote</a> <a class="btn btn-wa" href="https://wa.me/<?= e(wa_number(setting('whatsapp'))) ?>?text=<?= rawurlencode('Hi, I need a quote for ' . mb_strtolower($cn) . ': ') ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 18) ?> Ask on WhatsApp</a></p>
+        </div>
+        <?php else: ?>
         <div class="empty">
           <h2>No products found</h2>
           <p class="muted">We stock far more than we list online. Tell us what you need and we will quote you.</p>
           <p><a class="btn btn-primary" href="<?= url('quote', ['item' => $f['q']]) ?>">Request a quote</a> <a class="btn btn-wa" href="https://wa.me/<?= e(wa_number(setting('whatsapp'))) ?>?text=<?= rawurlencode('Hi, do you have: ' . $f['q']) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 18) ?> Ask on WhatsApp</a></p>
         </div>
+        <?php endif; ?>
       <?php endif; ?>
     </section>
   </div>

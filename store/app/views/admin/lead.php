@@ -46,6 +46,7 @@
   <div class="card">
     <h2>Customer</h2>
     <p><strong><?= e($l['name'] ?: '—') ?></strong><?= $l['company'] ? '<br>' . e($l['company']) : '' ?><br><?= e($l['phone']) ?><br><?= e($l['email']) ?><br>
+      <?= !empty($l['po_number']) ? '<strong>PO:</strong> ' . e($l['po_number']) . '<br>' : '' ?><?= !empty($l['printer_model']) ? '<strong>Printer:</strong> ' . e($l['printer_model']) . '<br>' : '' ?><?= trim(($l['delivery_town'] ?? '') . ($l['delivery_postcode'] ?? '')) !== '' ? '<strong>Deliver to:</strong> ' . e(trim(($l['delivery_town'] ?? '') . ' ' . ($l['delivery_postcode'] ?? ''))) . '<br>' : '' ?>
       <small class="muted">Received <?= e($l['created_at']) ?><?= $l['first_response_at'] ? '<br>First reply ' . e($l['first_response_at']) : '' ?><?= $l['followups'] ? '<br>Follow-up emails sent: ' . (int)$l['followups'] : '' ?><?= $l['order_id'] ? '<br><a href="' . url('admin/orders/' . $l['order_id']) . '">Became order →</a>' : '' ?></small></p>
     <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="save">
       <label>Status<select name="status"><?php foreach (lead_statuses() as $k => $v): ?><option value="<?= $k ?>" <?= $l['status'] === $k ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></label>

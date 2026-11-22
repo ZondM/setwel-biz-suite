@@ -23,13 +23,14 @@ $sub = $totals['subtotal'];
             <label>Company / school (optional)<input type="text" name="company" value="<?= e(old('company')) ?>" autocomplete="organization"></label>
             <label>Your VAT number (optional)<input type="text" name="customer_vat" value="<?= e(old('customer_vat')) ?>"></label>
           </div>
+          <label>PO / order number (optional)<input type="text" name="po_number" value="<?= e(old('po_number')) ?>" maxlength="60"><span class="hint">Printed on your invoice.</span></label>
         </div>
       </fieldset>
 
       <fieldset class="fieldset">
         <legend>Delivery</legend>
         <div class="form">
-          <label class="choice"><input type="radio" name="delivery_method" value="courier" <?= $dm !== 'collect' ? 'checked' : '' ?>><span><strong>Courier delivery (nationwide)</strong><br><span class="muted"><?= money(setting('delivery_fee'), false) ?> · free on orders over <?= money(setting('free_delivery_threshold'), false) ?> · <?= e(setting('delivery_note')) ?></span></span></label>
+          <label class="choice"><input type="radio" name="delivery_method" value="courier" <?= $dm !== 'collect' ? 'checked' : '' ?>><span><strong>Courier delivery (nationwide)</strong><br><span class="muted"><?= money(setting('delivery_fee'), false) ?> · free on orders of <?= money(setting('free_delivery_threshold'), false) ?> or more · <?= e(setting('delivery_note')) ?></span></span></label>
           <?php if (setting('allow_collection') === '1'): ?>
             <label class="choice"><input type="radio" name="delivery_method" value="collect" <?= $dm === 'collect' ? 'checked' : '' ?>><span><strong>Collect (free)</strong><br><span class="muted"><?= e(setting('collection_address')) ?> · <?= e(setting('hours')) ?>. We email you when it is ready.</span></span></label>
           <?php endif; ?>
@@ -47,7 +48,7 @@ $sub = $totals['subtotal'];
               </select><?= $err('province') ?>
             </label>
           </div>
-          <label>Order notes (optional)<textarea name="notes" rows="2" placeholder="e.g. delivery instructions, PO number"><?= e(old('notes')) ?></textarea></label>
+          <label>Order notes (optional)<textarea name="notes" rows="2" placeholder="e.g. delivery instructions"><?= e(old('notes')) ?></textarea></label>
         </div>
       </fieldset>
 

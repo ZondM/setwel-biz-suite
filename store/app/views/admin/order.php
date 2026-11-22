@@ -53,7 +53,7 @@
     </div>
     <div class="card">
       <h2>Customer</h2>
-      <p><strong><?= e($o['customer_name']) ?></strong><?= $o['company'] ? '<br>' . e($o['company']) : '' ?><?= $o['customer_vat'] ? '<br>VAT: ' . e($o['customer_vat']) : '' ?><br><a href="mailto:<?= e($o['email']) ?>"><?= e($o['email']) ?></a><br><a href="tel:<?= e($o['phone']) ?>"><?= e($o['phone']) ?></a> · <a href="https://wa.me/<?= e(wa_number($o['phone'])) ?>" target="_blank">WhatsApp</a></p>
+      <p><strong><?= e($o['customer_name']) ?></strong><?= $o['company'] ? '<br>' . e($o['company']) : '' ?><?= $o['customer_vat'] ? '<br>VAT: ' . e($o['customer_vat']) : '' ?><?= !empty($o['po_number']) ? '<br><strong>PO: ' . e($o['po_number']) . '</strong>' : '' ?><br><a href="mailto:<?= e($o['email']) ?>"><?= e($o['email']) ?></a><br><a href="tel:<?= e($o['phone']) ?>"><?= e($o['phone']) ?></a> · <a href="https://wa.me/<?= e(wa_number($o['phone'])) ?>" target="_blank">WhatsApp</a></p>
       <h2>Delivery</h2>
       <?php if ($o['delivery_method'] === 'collect'): ?><p>Customer will <strong>collect</strong>.</p><?php else: ?><p><?= e($o['address1']) ?><br><?= $o['address2'] ? e($o['address2']) . '<br>' : '' ?><?= e($o['city']) ?>, <?= e($o['postal_code']) ?><br><?= e($o['province']) ?></p><?php endif; ?>
       <?php if ($o['notes']): ?><h2>Notes</h2><p><?= nl2br(e($o['notes'])) ?></p><?php endif; ?>

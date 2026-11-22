@@ -92,7 +92,7 @@ function schema_sql(): array
         'product_images' => "id ID, product_id INT NOT NULL, path VARCHAR(255) NOT NULL, thumb VARCHAR(255), alt VARCHAR(255), sort_order INT DEFAULT 0",
         'orders' => "id ID, ref VARCHAR(20) NOT NULL UNIQUE, token VARCHAR(64) NOT NULL, status VARCHAR(30) NOT NULL, payment_method VARCHAR(20) NOT NULL, payment_status VARCHAR(20) DEFAULT 'unpaid',
             customer_name VARCHAR(150), email VARCHAR(190), phone VARCHAR(40), company VARCHAR(150), customer_vat VARCHAR(40), delivery_method VARCHAR(20),
-            address1 VARCHAR(255), address2 VARCHAR(255), city VARCHAR(120), province VARCHAR(60), postal_code VARCHAR(12), notes TEXT,
+            address1 VARCHAR(255), address2 VARCHAR(255), city VARCHAR(120), province VARCHAR(60), postal_code VARCHAR(12), notes TEXT, po_number VARCHAR(60) NULL,
             subtotal DECIMAL(12,2), delivery_fee DECIMAL(12,2), total DECIMAL(12,2), pop_path VARCHAR(255), pop_uploaded_at DATETIME, pf_payment_id VARCHAR(60),
             courier VARCHAR(80), tracking_number VARCHAR(80), created_at DATETIME, updated_at DATETIME, paid_at DATETIME",
         'order_items' => "id ID, order_id INT NOT NULL, product_id INT NULL, sku VARCHAR(80), name VARCHAR(255), price DECIMAL(12,2), qty INT, line_total DECIMAL(12,2)",
@@ -110,7 +110,7 @@ function schema_sql(): array
         'leads' => "id ID, ref VARCHAR(20) NOT NULL, token VARCHAR(48), source VARCHAR(30) NOT NULL, status VARCHAR(20) DEFAULT 'new',
             name VARCHAR(150), phone VARCHAR(40), email VARCHAR(190), company VARCHAR(150), message TEXT, items TEXT, subtotal DECIMAL(12,2) NULL, total DECIMAL(12,2) NULL,
             needs_price INT DEFAULT 0, valid_until DATE NULL, preferred_time VARCHAR(120), product_id INT NULL, chat_id INT NULL, order_id INT NULL,
-            followups INT DEFAULT 0, last_followup_at DATETIME NULL, first_response_at DATETIME NULL, owner_alerts INT DEFAULT 0, admin_notes TEXT,
+            followups INT DEFAULT 0, last_followup_at DATETIME NULL, first_response_at DATETIME NULL, owner_alerts INT DEFAULT 0, admin_notes TEXT, po_number VARCHAR(60) NULL, printer_model VARCHAR(120) NULL, delivery_town VARCHAR(120) NULL, delivery_postcode VARCHAR(12) NULL,
             created_at DATETIME, updated_at DATETIME",
         'events' => "id ID, type VARCHAR(30) NOT NULL, label VARCHAR(190), path VARCHAR(255), created_at DATETIME",
         'chats' => "id ID, skey VARCHAR(64) NOT NULL, messages TEXT, turns INT DEFAULT 0, tokens_in INT DEFAULT 0, tokens_out INT DEFAULT 0, lead_id INT NULL, ip VARCHAR(64), created_at DATETIME, updated_at DATETIME",
@@ -138,7 +138,7 @@ function schema_sql(): array
     return $out;
 }
 
-const SCHEMA_VERSION = '9';
+const SCHEMA_VERSION = '10';
 
 /** Columns added after the first release: added to older databases automatically. */
 function schema_upgrades(): array
@@ -150,6 +150,11 @@ function schema_upgrades(): array
         ['products', 'stock_qty', 'INT NULL'],
         ['products', 'competitor_price', 'DECIMAL(12,2) NULL'],
         ['products', 'competitor_name', 'VARCHAR(120) NULL'],
+        ['leads', 'po_number', 'VARCHAR(60) NULL'],
+        ['leads', 'printer_model', 'VARCHAR(120) NULL'],
+        ['leads', 'delivery_town', 'VARCHAR(120) NULL'],
+        ['leads', 'delivery_postcode', 'VARCHAR(12) NULL'],
+        ['orders', 'po_number', 'VARCHAR(60) NULL'],
     ];
 }
 

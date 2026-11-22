@@ -48,7 +48,16 @@ $wa = 'https://wa.me/' . e(wa_number(setting('whatsapp')));
           <label>Email<input type="email" name="email" value="<?= e(old('email')) ?>" autocomplete="email"><?= $err('email') ?></label>
           <label>Company / school / department<input type="text" name="company" value="<?= e(old('company')) ?>" autocomplete="organization"></label>
         </div>
-        <label>Notes (delivery town, deadline, order number)<textarea name="message" rows="2"><?= e(old('message')) ?></textarea></label>
+        <div class="form-row">
+          <label>Printer model (optional)<input type="text" name="printer_model" value="<?= e(old('printer_model')) ?>" maxlength="120" placeholder="e.g. Brother HL-L6400DW, HP DesignJet T1700"><span class="hint">We check the cartridges fit before you pay.</span></label>
+          <label>PO / order number (optional)<input type="text" name="po_number" value="<?= e(old('po_number')) ?>" maxlength="60" placeholder="Your purchase order number"><span class="hint">Printed on your quote and invoice.</span></label>
+        </div>
+        <div class="form-row">
+          <label>Delivery town / city<input type="text" name="delivery_town" value="<?= e(old('delivery_town')) ?>" maxlength="120" autocomplete="address-level2" placeholder="e.g. Cape Town, Durban"></label>
+          <label>Postal code<input type="text" name="delivery_postcode" value="<?= e(old('delivery_postcode')) ?>" maxlength="12" inputmode="numeric" autocomplete="postal-code"></label>
+        </div>
+        <label>Notes (deadline, delivery instructions)<textarea name="message" rows="2"><?= e(old('message')) ?></textarea></label>
+        <p class="hint" style="margin:4px 0 10px">Payment is made before dispatch (card, Instant EFT or EFT).</p>
         <label class="check"><input type="checkbox" name="consent" value="1" <?= old('consent') ? 'checked' : '' ?>> <span>I agree that <?= e(setting('business_name')) ?> may use my details to send this quote and follow up (see our <a href="<?= url('page/privacy') ?>">privacy policy</a>).</span></label><?= $err('consent') ?>
         <button class="btn btn-gold btn-lg" type="submit">Get my instant quote</button>
       </form>

@@ -26,6 +26,12 @@ function quote_page(): void
             'name' => trim($_POST['name'] ?? ''), 'company' => trim($_POST['company'] ?? ''), 'email' => trim($_POST['email'] ?? ''),
             'phone' => trim($_POST['phone'] ?? ''), 'message' => trim($_POST['message'] ?? ''), 'items' => trim($_POST['items'] ?? ''),
         ];
+        $b2b = [
+            'po_number' => mb_substr(trim((string)($_POST['po_number'] ?? '')), 0, 60),
+            'printer_model' => mb_substr(trim((string)($_POST['printer_model'] ?? '')), 0, 120),
+            'delivery_town' => mb_substr(trim((string)($_POST['delivery_town'] ?? '')), 0, 120),
+            'delivery_postcode' => mb_substr(preg_replace('/[^0-9A-Za-z ]/', '', (string)($_POST['delivery_postcode'] ?? '')), 0, 12),
+        ];
         if ($d['name'] === '') {
             $errors['name'] = 'Please enter your name.';
         }
@@ -53,10 +59,10 @@ function quote_page(): void
             $errors['items'] = 'Please tell us which products and quantities you need.';
         }
         if (!$errors) {
-            $contact = $d + ['message' => trim($d['message'] . ($d['items'] !== '' ? "\n\nAlso needs:\n" . $d['items'] : ''))];
+            $contact = $b2b + ['message' => trim($d['message'] . ($d['items'] !== '' ? "\n\nAlso needs:\n" . $d['items'] : ''))] + $d;
             $lead = $wanted ? instant_quote_create($wanted, $contact) : null;
             if (!$lead) {
-                $lead = lead_create(['source' => 'quote_request', 'name' => $d['name'], 'company' => $d['company'], 'email' => $d['email'], 'phone' => $d['phone'], 'needs_price' => 1,
+                $lead = lead_create($b2b + ['source' => 'quote_request', 'name' => $d['name'], 'company' => $d['company'], 'email' => $d['email'], 'phone' => $d['phone'], 'needs_price' => 1,
                     'message' => trim($d['items'] . ($d['message'] !== '' ? "\n\n" . $d['message'] : ''))]);
                 db_insert('quotes', ['ref' => $lead['ref'], 'name' => $d['name'], 'company' => $d['company'], 'customer_type' => '', 'email' => $d['email'], 'phone' => $d['phone'],
                     'items' => mb_substr($d['items'], 0, 5000), 'message' => mb_substr($d['message'], 0, 5000), 'status' => 'new', 'created_at' => now()]);

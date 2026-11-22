@@ -70,11 +70,19 @@ function checkout_page(): void
     }
     $methods = payment_methods();
     $errors = [];
+    if (!is_post() && empty($_SESSION['old']) && !empty($_SESSION['accepted_lead'])
+        && ($al = q_one('SELECT * FROM leads WHERE id = ?', [(int)$_SESSION['accepted_lead']]))) {
+        $_SESSION['old'] = array_filter([
+            'customer_name' => $al['name'], 'email' => $al['email'], 'phone' => $al['phone'], 'company' => $al['company'],
+            'po_number' => $al['po_number'] ?? '', 'city' => $al['delivery_town'] ?? '', 'postal_code' => $al['delivery_postcode'] ?? '',
+        ], fn($v) => (string)$v !== '');
+    }
     if (is_post()) {
         $d = [];
         foreach (['customer_name', 'email', 'phone', 'company', 'customer_vat', 'address1', 'address2', 'city', 'province', 'postal_code', 'notes'] as $k) {
             $d[$k] = mb_substr(trim((string)($_POST[$k] ?? '')), 0, $k === 'notes' ? 2000 : 190);
         }
+        $d['po_number'] = mb_substr(trim((string)($_POST['po_number'] ?? '')), 0, 60);
         $d['delivery_method'] = ($_POST['delivery_method'] ?? '') === 'collect' && setting('allow_collection') === '1' ? 'collect' : 'courier';
         $d['payment_method'] = array_key_exists($_POST['payment_method'] ?? '', $methods) ? $_POST['payment_method'] : '';
         if ($d['customer_name'] === '') {

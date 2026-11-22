@@ -72,6 +72,15 @@ function lead_summary(array $l): string
     if ($l['preferred_time']) {
         $t .= 'Wants a call: ' . $l['preferred_time'] . "\n";
     }
+    $extra = array_filter([
+        !empty($l['company']) ? $l['company'] : '',
+        !empty($l['po_number']) ? 'PO ' . $l['po_number'] : '',
+        !empty($l['printer_model']) ? 'Printer: ' . $l['printer_model'] : '',
+        trim(($l['delivery_town'] ?? '') . ' ' . ($l['delivery_postcode'] ?? '')) !== '' ? 'Deliver to: ' . trim(($l['delivery_town'] ?? '') . ' ' . ($l['delivery_postcode'] ?? '')) : '',
+    ]);
+    if ($extra) {
+        $t .= implode(' · ', $extra) . "\n";
+    }
     if ($l['message']) {
         $t .= mb_substr(preg_replace('/\s+/', ' ', $l['message']), 0, 300) . "\n";
     }
@@ -218,6 +227,8 @@ function instant_quote_create(array $wanted, array $contact, string $source = 'i
     return lead_create([
         'source' => $source, 'status' => $q['unpriced'] ? 'new' : 'quoted',
         'name' => $contact['name'] ?? '', 'phone' => $contact['phone'] ?? '', 'email' => $contact['email'] ?? '', 'company' => $contact['company'] ?? '',
+        'po_number' => $contact['po_number'] ?? null, 'printer_model' => $contact['printer_model'] ?? null,
+        'delivery_town' => $contact['delivery_town'] ?? null, 'delivery_postcode' => $contact['delivery_postcode'] ?? null,
         'message' => $msg, 'items' => json_encode($items), 'subtotal' => $q['totals']['subtotal'], 'total' => $q['totals']['total'],
         'needs_price' => $q['unpriced'] ? 1 : 0, 'valid_until' => date('Y-m-d', strtotime("+$days days")), 'chat_id' => $chatId,
         'first_response_at' => $q['unpriced'] ? null : now(), // fully priced = answered instantly
@@ -253,6 +264,8 @@ function quote_pdf(array $l): string
     $order = [
         'doc_type' => 'quote', 'ref' => $l['ref'], 'payment_status' => 'unpaid', 'payment_method' => 'quote', 'paid_at' => null,
         'customer_name' => $l['name'], 'company' => $l['company'], 'customer_vat' => '', 'delivery_method' => 'quote',
+        'po_number' => $l['po_number'] ?? '', 'printer_model' => $l['printer_model'] ?? '',
+        'deliver_to' => trim(($l['delivery_town'] ?? '') . ' ' . ($l['delivery_postcode'] ?? '')),
         'address1' => '', 'address2' => '', 'city' => '', 'province' => '', 'postal_code' => '', 'phone' => $l['phone'], 'email' => $l['email'],
         'created_at' => $l['created_at'], 'valid_until' => $l['valid_until'], 'accept_url' => quote_url($l, '/accept'),
         'subtotal' => $l['subtotal'], 'delivery_fee' => (float)$l['total'] - (float)$l['subtotal'], 'total' => $l['total'],

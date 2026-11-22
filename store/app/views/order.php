@@ -46,6 +46,7 @@
         <?php endforeach; ?>
         </tbody>
       </table>
+      <?php if (!empty($o['po_number'])): ?><p><strong>PO / order number:</strong> <?= e($o['po_number']) ?></p><?php endif; ?>
       <h2 style="font-size:1.15rem;margin-top:24px">Delivery</h2>
       <p><?php if ($o['delivery_method'] === 'collect'): ?>Collection from <?= e(setting('collection_address')) ?><?php else: ?><?= e($o['customer_name']) ?><br><?= e($o['address1']) ?><?= $o['address2'] ? '<br>' . e($o['address2']) : '' ?><br><?= e($o['city']) ?>, <?= e($o['province']) ?> <?= e($o['postal_code']) ?><?php endif; ?></p>
       <?php if ($history): ?>

@@ -185,6 +185,9 @@ function invoice_pdf(array $order, array $items): string
     ));
     $to = array_filter([
         $order['customer_name'], $order['company'], $order['customer_vat'] ? 'VAT no: ' . $order['customer_vat'] : '',
+        !empty($order['po_number']) ? 'PO no: ' . $order['po_number'] : '',
+        !empty($order['printer_model']) ? 'Printer: ' . $order['printer_model'] : '',
+        !empty($order['deliver_to']) ? 'Deliver to: ' . $order['deliver_to'] : '',
         $order['delivery_method'] === 'courier' ? $order['address1'] : '', $order['delivery_method'] === 'courier' ? $order['address2'] : '',
         $order['delivery_method'] === 'courier' ? trim($order['city'] . ', ' . $order['province'] . ' ' . $order['postal_code'], ', ') : ($isQuote ? '' : 'Collection'),
         $order['phone'], $order['email'],
@@ -265,7 +268,7 @@ function invoice_pdf(array $order, array $items): string
         $y += 6;
         $pdf->text(40, $y, 'TO ACCEPT', 8, true, $muted);
         $y += 14;
-        foreach (array_merge(['Accept and pay online (card, Instant EFT or EFT):'], $pdf->wrap($order['accept_url'], 500, 9), ['Or WhatsApp ' . setting('whatsapp') . ' / email ' . setting('email') . ' quoting ' . $order['ref'] . '.', 'Free collection in Cape Town is also possible. Prices valid while stocks last.']) as $l) {
+        foreach (array_merge(['Accept and pay online (card, Instant EFT or EFT):'], $pdf->wrap($order['accept_url'], 500, 9), ['Or WhatsApp ' . setting('whatsapp') . ' / email ' . setting('email') . ' quoting ' . $order['ref'] . '.', 'Payment is required before dispatch. Free collection in Cape Town is also possible. Prices valid while stocks last.']) as $l) {
             $pdf->text(40, $y, $l, 9);
             $y += 13;
         }

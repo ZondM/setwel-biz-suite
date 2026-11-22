@@ -8,7 +8,7 @@ $share = 'https://wa.me/?text=' . rawurlencode('Quote ' . $l['ref'] . ' from ' .
     <div>
       <span class="eyebrow-dark">Quotation</span>
       <h1 style="margin-bottom:4px">Quote <?= e($l['ref']) ?></h1>
-      <p class="muted" style="margin:0">For <?= e($l['name']) ?><?= $l['company'] ? ' · ' . e($l['company']) : '' ?> · <?= e(date('j F Y', strtotime($l['created_at']))) ?>
+      <p class="muted" style="margin:0">For <?= e($l['name']) ?><?= $l['company'] ? ' · ' . e($l['company']) : '' ?><?= !empty($l['po_number']) ? ' · PO ' . e($l['po_number']) : '' ?><?= !empty($l['printer_model']) ? ' · Printer: ' . e($l['printer_model']) : '' ?> · <?= e(date('j F Y', strtotime($l['created_at']))) ?>
         <?php if ($l['valid_until']): ?>· <strong><?= $expired ? 'Expired ' : 'Valid until ' ?><?= e(date('j F Y', strtotime($l['valid_until']))) ?></strong><?php endif; ?></p>
     </div>
     <div class="quote-total"><span>Total</span><strong><?= money($l['total'] ?? 0, false) ?></strong></div>

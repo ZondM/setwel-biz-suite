@@ -142,9 +142,12 @@ function product_page(string $slug): void
         '@context' => 'https://schema.org/', '@type' => 'Product',
         'name' => $p['name'], 'sku' => $p['sku'],
         'description' => excerpt($p['short_description'] ?: $p['description'], 500),
-        'image' => array_map(fn($i) => abs_url($i['path']), $images) ?: [abs_url('assets/img/placeholder.svg')],
         'url' => abs_url('product/' . $p['slug']),
     ];
+    // Only real photos — never the "Image coming soon" placeholder (Google rejects generic images).
+    if ($images) {
+        $schema['image'] = array_map(fn($i) => abs_url($i['path']), $images);
+    }
     if ($p['brand_name']) {
         $schema['brand'] = ['@type' => 'Brand', 'name' => $p['brand_name']];
     }

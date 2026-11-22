@@ -4,7 +4,7 @@ $biz = setting('business_name');
 $pageTitle = isset($meta['title']) ? $meta['title'] . ' | ' . $biz : setting('home_title');
 $desc = $meta['description'] ?? setting('home_description');
 $canonical = $meta['canonical'] ?? abs_url(substr((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), strlen(base_path())) ?: '/');
-$ogImage = $meta['image'] ?? abs_url('assets/img/logo-512.jpg');
+$ogImage = array_key_exists('image', $meta) ? $meta['image'] : abs_url('assets/img/logo-512.jpg'); // product pages without a photo send no image
 $cats = categories_visible();
 $wa = wa_number(setting('whatsapp'));
 $current = '/' . trim(substr(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), strlen(base_path())), '/');
@@ -31,7 +31,7 @@ $orgSchema = [
 <meta property="og:description" content="<?= e(excerpt($desc, 200)) ?>">
 <meta property="og:type" content="<?= e($meta['type'] ?? 'website') ?>">
 <meta property="og:url" content="<?= e($canonical) ?>">
-<meta property="og:image" content="<?= e($ogImage) ?>">
+<?php if ($ogImage): ?><meta property="og:image" content="<?= e($ogImage) ?>"><?php endif; ?>
 <meta property="og:locale" content="en_ZA">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1a2f45">

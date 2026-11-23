@@ -294,3 +294,59 @@ function admin_lead(string $id): void
     $chat = $l['chat_id'] ? q_one('SELECT * FROM chats WHERE id = ?', [$l['chat_id']]) : null;
     admin_view('lead', ['title' => 'Lead ' . $l['ref'], 'l' => $l, 'items' => lead_items($l), 'chat' => $chat]);
 }
+
+/** /cashforcartridges — one-page advert: we buy new, sealed cartridges. Offers are made from photos. */
+function cash_for_cartridges_page(): void
+{
+    $errors = [];
+    if (is_post()) {
+        $d = [];
+        foreach (['name' => 120, 'phone' => 40, 'email' => 190, 'town' => 120, 'items' => 3000] as $k => $max) {
+            $d[$k] = mb_substr(trim((string)($_POST[$k] ?? '')), 0, $max);
+        }
+        $d['handover'] = in_array($_POST['handover'] ?? '', ['dropoff', 'collect', 'courier'], true) ? $_POST['handover'] : '';
+        if ($d['name'] === '') {
+            $errors['name'] = 'Please enter your name.';
+        }
+        if (strlen(preg_replace('/\D/', '', $d['phone'])) < 9) {
+            $errors['phone'] = 'Please enter a WhatsApp / phone number so we can send your offer.';
+        }
+        if ($d['email'] !== '' && !valid_email($d['email'])) {
+            $errors['email'] = 'Please enter a valid email address or leave it empty.';
+        }
+        if ($d['items'] === '') {
+            $errors['items'] = 'Please list the cartridge codes and quantities.';
+        }
+        if (empty($_POST['sealed'])) {
+            $errors['sealed'] = 'Please confirm the cartridges are new and sealed.';
+        }
+        if (empty($_POST['consent'])) {
+            $errors['consent'] = 'Please agree so we can contact you with an offer.';
+        }
+        if (is_spam() || rate_limited('sell', 6, 3600)) {
+            $errors['form'] = 'Too many requests. Please try again later or WhatsApp us.';
+        }
+        if (!$errors) {
+            $how = ['dropoff' => 'Drop off at our Cape Town office', 'collect' => 'Please collect (Cape Town)', 'courier' => 'Courier from outside Cape Town'][$d['handover']] ?? 'Not chosen';
+            $lead = lead_create([
+                'source' => 'sell_cartridges', 'name' => $d['name'], 'phone' => $d['phone'], 'email' => $d['email'],
+                'delivery_town' => $d['town'] !== '' ? $d['town'] : null, 'needs_price' => 1,
+                'message' => "WANTS TO SELL (new, sealed):\n" . $d['items'] . "\n\nHand-over: " . $how . ($d['town'] !== '' ? "\nTown: " . $d['town'] : ''),
+            ]);
+            track_event('sell_lead', $lead['ref']);
+            redirect(url('thanks/' . $lead['ref'], ['t' => $lead['token']]));
+        }
+        keep_old($_POST);
+    }
+    render('cash_for_cartridges', ['errors' => $errors, 'meta' => [
+        'title' => 'Cash for cartridges — we buy new, sealed ink & toner',
+        'description' => 'Sell your unused, sealed HP, Brother, Canon and Lexmark ink and toner cartridges for cash. Send photos on WhatsApp ' . setting('whatsapp') . ', get an offer, get paid by EFT or cash. Cape Town collection or nationwide courier.',
+        'landing' => true,
+        'wa_text' => 'Hi Setwel, I want to sell new, sealed cartridges. Here are photos and codes:',
+    ]]);
+}
+
+function cash_for_cartridges_redirect(): void
+{
+    redirect('/cashforcartridges', 301);
+}

@@ -45,6 +45,8 @@ $routes = [
     ['GET', '/weekly-specials', 'weekly_page'],
     ['GET', '/api/suggest', 'suggest_api'],
     ['GET|POST', '/quote', 'quote_page'],
+    ['GET|POST', '/cashforcartridges', 'cash_for_cartridges_page'],
+    ['GET', '/cash-for-cartridges', 'cash_for_cartridges_redirect'],
     ['GET|POST', '/contact', 'contact_page'],
     ['GET', '/q/([A-Z0-9-]+)', 'quote_view'],
     ['GET', '/q/([A-Z0-9-]+)/pdf', 'quote_view_pdf'],

@@ -7,6 +7,7 @@ $canonical = $meta['canonical'] ?? abs_url(substr((string)parse_url($_SERVER['RE
 $ogImage = array_key_exists('image', $meta) ? $meta['image'] : abs_url('assets/img/logo-512.jpg'); // product pages without a photo send no image
 $cats = categories_visible();
 $wa = wa_number(setting('whatsapp'));
+$landing = !empty($meta['landing']); // one-page adverts: slim header and footer
 $current = '/' . trim(substr(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), strlen(base_path())), '/');
 $strip = q_one("SELECT * FROM banners WHERE active = 1 AND placement = 'strip' AND (starts_on IS NULL OR starts_on <= ?) AND (ends_on IS NULL OR ends_on >= ?) ORDER BY sort_order LIMIT 1", [date('Y-m-d'), date('Y-m-d')]);
 $orgSchema = [
@@ -45,6 +46,14 @@ $orgSchema = [
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<?php if ($landing): ?>
+<header class="header lp-header">
+  <div class="wrap">
+    <a class="brand" href="<?= url('/') ?>" aria-label="<?= e($biz) ?> home"><img src="<?= asset('assets/img/logo-256.jpg') ?>" alt="" width="40" height="40"><span class="brand-name">SETWEL AFRICA</span></a>
+    <a class="btn btn-wa btn-sm" data-track="wa_click" data-label="landing header" href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode($meta['wa_text'] ?? 'Hi ' . $biz) ?>" target="_blank" rel="noopener"><?= icon('whatsapp', 18) ?> <?= e(setting('whatsapp')) ?></a>
+  </div>
+</header>
+<?php else: ?>
 <?php if (setting('announcement')): ?><div class="announce"><?= e(setting('announcement')) ?></div><?php endif; ?>
 <div class="topbar">
   <div class="wrap">
@@ -101,7 +110,8 @@ $orgSchema = [
     </ul>
   </div>
 </nav>
-<?php if ($strip): ?>
+<?php endif; /* landing */ ?>
+<?php if ($strip && !$landing): ?>
 <div class="strip-banner"><div class="wrap"><strong><?= e($strip['title']) ?></strong> <?= e($strip['subtitle']) ?> <?php if ($strip['link_url']): ?><a class="btn btn-sm btn-primary" href="<?= e(str_starts_with($strip['link_url'], '/') ? url($strip['link_url']) : $strip['link_url']) ?>"><?= e($strip['button_text'] ?: 'View') ?></a><?php endif; ?></div></div>
 <?php endif; ?>
 
@@ -112,6 +122,7 @@ $orgSchema = [
 
 <footer class="footer">
   <div class="wrap">
+    <?php if (!$landing): ?>
     <div class="footer-grid">
       <div>
         <a class="brand" href="<?= url('/') ?>" style="color:#fff"><img src="<?= asset('assets/img/logo-256.jpg') ?>" alt="" width="46" height="46" loading="lazy"><span class="brand-name" style="color:#fff">SETWEL AFRICA</span></a>
@@ -159,6 +170,7 @@ $orgSchema = [
         <p class="hint" style="color:#9fb0c2;margin-top:6px">Unsubscribe any time. See our <a href="<?= url('page/privacy') ?>">privacy policy</a>.</p>
       </div>
     </div>
+    <?php endif; ?>
     <div class="footer-bottom">
       <span>© <?= date('Y') ?> <?= e(setting('legal_name')) ?><?= setting('registration_number') ? ' · Reg. ' . e(setting('registration_number')) : '' ?><?= setting('vat_registered') !== '1' ? ' · Not VAT registered — prices are final' : '' ?></span>
       <span class="pay-icons"><span>PayFast</span><span>Visa</span><span>Mastercard</span><span>Instant EFT</span><span>EFT</span></span>
@@ -166,7 +178,7 @@ $orgSchema = [
   </div>
 </footer>
 
-<?php if (assistant_enabled()): ?>
+<?php if (assistant_enabled() && !$landing): ?>
 <div class="chat" data-chat hidden>
   <div class="chat-head"><div><strong>Setwel assistant</strong><span>Prices, stock &amp; quotes — answers instantly, 24/7</span></div><button type="button" class="chat-x" data-chat-close aria-label="Close chat">✕</button></div>
   <div class="chat-log" aria-live="polite">
@@ -183,7 +195,7 @@ $orgSchema = [
 </div>
 <button type="button" class="chat-open" data-chat-open aria-label="Ask our assistant"><?= icon('chat', 20) ?> <span class="chat-open-long">Ask us — instant answers</span><span class="chat-open-short">Ask us</span></button>
 <?php endif; ?>
-<a class="wa-float" href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode('Hi ' . $biz . ', I have a question about ') ?>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><?= icon('whatsapp', 30) ?></a>
+<?php if (!$landing): ?><a class="wa-float" href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode('Hi ' . $biz . ', I have a question about ') ?>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><?= icon('whatsapp', 30) ?></a><?php endif; ?>
 
 <div class="cookie" id="cookie" role="dialog" aria-labelledby="cookie-title" aria-live="polite">
   <p id="cookie-title"><strong>Cookies &amp; your privacy (POPIA)</strong><br>We use essential cookies to run your cart and checkout. With your permission we also use analytics and advertising cookies to improve the shop. See our <a href="<?= url('page/privacy') ?>">privacy policy</a>.</p>

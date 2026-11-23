@@ -12,7 +12,6 @@ function lead_sources(): array
         'contact' => 'Contact message',
         'chat' => 'AI assistant',
         'callback' => 'Call-back request',
-        'sell_cartridges' => 'Cash for cartridges (we buy)',
         'order' => 'Online order',
     ];
 }

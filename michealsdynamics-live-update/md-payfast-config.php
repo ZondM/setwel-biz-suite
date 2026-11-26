@@ -19,8 +19,10 @@ return [
     // false = real payments.  true = PayFast sandbox testing (needs sandbox merchant details).
     'sandbox'        => false,
 
-    // Password for https://michealsdynamics.co.za/pay/link.php (where you create payment links).
-    // At least 10 characters. Don't reuse your cPanel or email password.
+    // Admin login for https://michealsdynamics.co.za/admin/ (and /pay/link.php).
+    // Password at least 10 characters. Don't reuse your cPanel or email password.
+    // After the first login you can change both in Admin > Password.
+    'admin_username' => 'admin',
     'admin_password' => '',
 
     // A long random secret that locks payment links (at least 32 characters).

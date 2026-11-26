@@ -14,6 +14,16 @@
   var params = new URLSearchParams(location.search);
   var bySlug = {};
   D.products.forEach(function (p) { bySlug[p.slug] = p; });
+  var knownCat = {};
+  (D.categories || []).forEach(function (c) { knownCat[c.slug] = 1; });
+  (D.groups || []).forEach(function (g) { knownCat[g.slug] = 1; });
+  if (D.categories) {
+    $$('[data-ddfill]').forEach(function (box) { if (!knownCat[box.getAttribute('data-ddfill')]) { var dd = box.closest('details'); if (dd) dd.remove(); } });
+    $$('a[href^="/shop/"]').forEach(function (a) {
+      var m = a.getAttribute('href').match(/^\/shop\/([^\/?#]+)\/?/);
+      if (m && !knownCat[m[1]]) a.remove();
+    });
+  }
   var filled = function (v) { return v !== null && v !== undefined && String(v).trim() !== ''; };
 
   /* ---------- Business details from shop-data.js ---------- */
@@ -281,8 +291,9 @@
     var pd = document.getElementById('pdata');
     var p = bySlug[slug], fromPage = false;
     if (!p && pd) { try { p = JSON.parse(pd.textContent); bySlug[p.slug] = p; fromPage = true; } catch (err) { p = null; } }
+    if (p && fromPage && D.categories && !knownCat[p.category]) p = null; // section no longer sold
     if (!p) {
-      holder.innerHTML = '<div class="wrap section narrow"><h1>Product not found</h1><p>This product may have been removed.</p><p><a class="btn" href="/shop/">Browse products</a></p></div>';
+      holder.innerHTML = '<div class="wrap section narrow"><h1>Product no longer available</h1><p>This product is no longer sold on our website. We specialise in medical and surgical supplies.</p><p><a class="btn" href="/shop/">Browse products</a></p></div>';
     } else {
       holder.innerHTML = R.productBody(p, D); // always show the latest prices, stock and photos
       if (!holder.getAttribute('data-product')) document.title = p.name + ' | ' + S.trading_name;
@@ -332,19 +343,26 @@
   function refreshCartPrices(then) {
     var c = getCart();
     if (!c.length) return;
-    getSearch().then(function (idx) {
-      var codeOf = {}, codes = {};
-      idx.forEach(function (x) { codeOf[x[0]] = x[1]; });
-      c.forEach(function (l) { if (codeOf[l.name]) codes[codeOf[l.name]] = 1; });
-      return Promise.all(Object.keys(codes).map(getList));
-    }).then(function (lists) {
-      var price = {}, changed = false;
-      lists.forEach(function (rows) { rows.forEach(function (r) { price[r.slug] = r.options[0].price; }); });
+    var idxP = fetch('/data/slug-index.json?v=' + VER).then(function (r) { if (!r.ok) throw new Error('idx'); return r.json(); });
+    idxP.then(function (idx) {
+      var codes = {};
+      c.forEach(function (l) { if (idx[l.slug]) codes[idx[l.slug]] = 1; });
+      return Promise.all(Object.keys(codes).map(getList)).then(function (lists) { return { idx: idx, lists: lists }; });
+    }).then(function (res) {
+      var price = {}, changed = false, gone = [];
+      res.lists.forEach(function (rows) { rows.forEach(function (r) { price[r.slug] = r.options[0].price; }); });
+      c = c.filter(function (l) {
+        if (bySlug[l.slug] || res.idx[l.slug]) return true;
+        gone.push(l.name || l.slug); changed = true; return false;
+      });
       c.forEach(function (l) {
         if (bySlug[l.slug] || !(l.slug in price) || !R.hasPrice({ price: price[l.slug] })) return;
         if (Number(price[l.slug]) !== Number(l.price)) { l.price = price[l.slug]; changed = true; }
       });
-      if (changed) { setCart(c); then(); }
+      if (changed) {
+        setCart(c); then();
+        if (gone.length && app) app.insertAdjacentHTML('afterbegin', '<p class="flash flash--error">Removed from your order (no longer sold): ' + gone.map(e).join(', ') + '</p>');
+      }
     }).catch(function () { /* keep saved prices */ });
   }
   function lineDiscount(p, qty) {

@@ -62,6 +62,7 @@ try {
         case 'quote': page_quote(); break;
         case 'settings': page_settings(); break;
         case 'account': page_account(); break;
+        case 'cleanup': page_cleanup(); break;
         default: page_home();
     }
 } catch (RuntimeException $e) {
@@ -118,6 +119,31 @@ function all_quotes() {
     return $out;
 }
 
+/* Old General Merchandise pages still on the server (the shop is medical/surgical only). */
+function gm_leftovers($limit = PHP_INT_MAX) {
+    $list = md_json_read(MD_ROOT . '/lib/removed-gm.json');
+    if (!$list) return [];
+    $out = [];
+    foreach ($list['products'] as $s) { if (preg_match('/^[a-z0-9-]+$/', $s) && is_dir(MD_ROOT . '/product/' . $s)) { $out[] = 'product/' . $s; if (count($out) >= $limit) return $out; } }
+    foreach ($list['shop'] as $s) { if (preg_match('/^[a-z0-9-]+$/', $s) && is_dir(MD_ROOT . '/shop/' . $s)) { $out[] = 'shop/' . $s; if (count($out) >= $limit) return $out; } }
+    foreach ($list['lists'] as $c) { if (preg_match('/^\d{3}(-\d{3})?$/', $c) && is_file(MD_ROOT . '/data/list/' . $c . '.json')) { $out[] = 'data/list/' . $c . '.json'; if (count($out) >= $limit) return $out; } }
+    return $out;
+}
+function page_cleanup() {
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $dest = md_dir('removed-general-merchandise');
+        $moved = 0; $t0 = microtime(true);
+        foreach (gm_leftovers(3000) as $rel) {
+            $to = $dest . '/' . str_replace('/', '__', $rel);
+            if (@rename(MD_ROOT . '/' . $rel, $to)) $moved++;
+            if (microtime(true) - $t0 > 20) break;
+        }
+        $left = count(gm_leftovers());
+        flash('Moved ' . $moved . ' old General Merchandise page(s) off the website.' . ($left ? ' ' . $left . ' left - click the button again.' : ' All done.'));
+    }
+    go();
+}
+
 function page_home() {
     $qs = all_quotes();
     $s = md_settings(); $c = md_config();
@@ -139,6 +165,7 @@ function page_home() {
         . '<a class="stat" href="?p=quotes&f=wait"><b>' . $wait . '</b>Quotes awaiting payment</a>'
         . '<a class="stat" href="?p=quotes&f=paid"><b>' . count($paid) . '</b>Paid this month · ' . md_r(array_sum(array_column($paid, 'total'))) . '</a>'
         . '<a class="stat" href="?p=products"><b>' . count(md_search_index()) . '</b>Products online</a></div>'
+        . (($gm = count(gm_leftovers())) ? '<div class="card" style="margin-top:14px;border:2px solid #8A5300"><h2>Finish removing General Merchandise</h2><p>' . $gm . ' old General Merchandise page(s) are still on the server. Visitors already see "no longer available", but removing them keeps the site and Google clean. They are moved to md-data (not deleted).</p><form method="post" action="?p=cleanup">' . csrf_field() . '<button class="btn">Remove old pages now</button></form></div>' : '')
         . '<div class="card" style="margin-top:14px"><h2>Setup</h2><ul>' . $todo . '</ul></div>'
         . '<div class="card"><h2>Latest quotes</h2>' . ($rows ? '<div class="tw"><table><tr><th>Quote</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th></tr>' . $rows . '</table></div>' : '<p class="muted">No quotes yet.</p>') . '</div>');
 }

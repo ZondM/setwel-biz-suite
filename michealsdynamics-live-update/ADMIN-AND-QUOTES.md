@@ -10,6 +10,7 @@
 - The client **pays online** (PayFast) from the quote, or by EFT
 - Once paid, the **invoice PDF is emailed automatically** to the client, and you get a "PAID - please dispatch" email
 - Numbers: main + WhatsApp **074 742 3962**, alternative **071 076 2953**
+- **Medical & surgical only:** all General Merchandise (baby, beauty, toiletries, foods, general range: 6,353 products) is removed. The shop now has **2,500 medical and surgical products**. Old General Merchandise links go to the Surgical section, old General Merchandise product pages say "no longer available", and they're removed from customers' carts.
 
 ## Install (10 minutes)
 1. cPanel → File Manager → open **michealsdynamics.co.za** → **Upload** `michealsdynamics-site-update.zip` → right-click → **Extract** (replace existing files) → delete the zip.
@@ -20,7 +21,8 @@
 4. Go to **Settings** and fill in:
    - **Delivery fees** (Cape Town and nationwide). Without them, every quote waits for you to type the delivery fee in Admin before the client can pay.
    - **Bank details** (for the EFT option).
-5. Test: add a product to the cart → **Get my instant quote** → complete the assistant → pay R5+ with your card → check that the invoice email arrives. Then refund it in PayFast.
+5. **Dashboard → "Finish removing General Merchandise" → Remove old pages now.** Click it until it says "All done". This moves the old General Merchandise product pages off the website into md-data. Nothing is deleted.
+6. Test: add a product to the cart → **Get my instant quote** → complete the assistant → pay R5+ with your card → check that the invoice email arrives. Then refund it in PayFast.
 
 ## Day to day
 - New quote: you get an email with the PDF. Nothing to do unless it says **"delivery to confirm"**. Then open it in Admin → Quotes, type the fee, and the client is emailed a payment link.

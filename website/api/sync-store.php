@@ -18,7 +18,8 @@ function sync_db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
     $db->exec('PRAGMA busy_timeout = 8000');
-    $db->exec('PRAGMA journal_mode = WAL');
+    // The plain journal works on every host (WAL needs shared memory, which some shared hosts block)
+    $db->exec('PRAGMA journal_mode = DELETE');
     $db->exec('CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, licence_key TEXT UNIQUE NOT NULL, created TEXT, seq INTEGER NOT NULL DEFAULT 0)');
     $db->exec('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, team_id TEXT NOT NULL, token_hash TEXT UNIQUE NOT NULL, role TEXT NOT NULL,
         company_id TEXT NOT NULL DEFAULT \'\', name TEXT, prefix TEXT, created TEXT, last_seen TEXT, revoked INTEGER NOT NULL DEFAULT 0)');
@@ -42,3 +43,23 @@ function sync_licence_for_token(string $token): ?array
     $lic = lic_get($row['licence_key']);
     return $lic ? ['licence' => $lic, 'device' => $row['id']] : null;
 }
+
+/** Why online sync (staff laptops) would fail on this server, or null when it works. For the licence desk. */
+function sync_problem(): ?string
+{
+    if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) return 'PHP "pdo_sqlite" is switched off. Turn it on in cPanel → Select PHP Version → Extensions.';
+    try {
+        $db = sync_db();
+        $db->exec('CREATE TABLE IF NOT EXISTS health (k TEXT PRIMARY KEY, v TEXT)');
+        $db->prepare('INSERT OR REPLACE INTO health (k, v) VALUES (?, ?)')->execute(['check', date('c')]);
+    } catch (Throwable $e) {
+        return 'The sync database cannot be written (' . $e->getMessage() . '). Check that the data folder is writable.';
+    }
+    $post = trim((string)ini_get('post_max_size'));
+    $unit = ['k' => 1024, 'm' => 1048576, 'g' => 1073741824][strtolower(substr($post, -1))] ?? 1;
+    if ((int)$post > 0 && (int)$post * $unit < 4 * 1048576) {
+        return "PHP post_max_size is only $post. Set it to 16M in cPanel → Select PHP Version → Options.";
+    }
+    return null;
+}
+

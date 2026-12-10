@@ -40,7 +40,10 @@ export async function apiPost<T = any>(path: string, body: Record<string, unknow
     data = await res.json().catch(() => ({}));
   }
   if (status < 200 || status >= 300 || data?.error) {
-    throw new ApiError(data?.error || 'Something went wrong. Please try again.', status, data?.code);
+    const fallback = status === 413
+      ? 'Too much to send at once (error 413). Please WhatsApp us on 082 082 9050.'
+      : `Setwel's server had a problem (error ${status || 'no reply'}). Please try again, or WhatsApp us on 082 082 9050.`;
+    throw new ApiError(data?.error || fallback, status, data?.code);
   }
   return data as T;
 }

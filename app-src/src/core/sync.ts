@@ -17,7 +17,7 @@ const OWNER_TABLES = ['companies', 'customers', 'suppliers', 'expense_categories
   'expenses', 'bills', 'settings', 'recurring_invoices', 'reminders', 'bank_lines', 'bank_rules', 'budgets', 'audit_log'];
 const STAFF_PUSH = ['customers', 'quotes', 'invoices', 'audit_log'];
 const STAFF_PULL = ['companies', 'settings', 'customers', 'quotes', 'invoices'];
-const BATCH_BYTES = 4 * 1024 * 1024;
+const BATCH_BYTES = 1024 * 1024; // small uploads, so hosts with low PHP upload limits accept them
 const BATCH_ROWS = 500;
 
 interface Change { t: string; id: string; c: string; d: Record<string, unknown> | null }

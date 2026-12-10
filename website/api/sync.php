@@ -35,6 +35,15 @@ const CODE_HOURS = 48;
 
 $in = app_input(12 * 1024 * 1024);
 $action = (string)($in['action'] ?? '');
+
+// Any server fault comes back as a clear message the app can show, instead of a blank error page
+set_exception_handler(function (Throwable $e) {
+    global $db;
+    if (isset($db) && $db instanceof PDO && $db->inTransaction()) $db->rollBack();
+    pf_log('Sync error', ['error' => $e->getMessage(), 'line' => $e->getLine()]);
+    app_reply(500, ['error' => 'Online sync hit a problem on the Setwel server (' . $e->getMessage() . '). Please WhatsApp us on 082 082 9050.']);
+});
+
 $db = sync_db();
 
 /** The paid licence behind a team, or an error reply. */
@@ -177,10 +186,9 @@ switch ($action) {
         $staff = $dev['role'] === 'staff';
         $db->beginTransaction();
         $seq = (int)$db->query('SELECT seq FROM teams WHERE id = ' . $db->quote($team['id']))->fetchColumn();
-        $put = $db->prepare('INSERT INTO sync_rows (team_id, tbl, row_id, company_id, data, deleted, seq, device_id, updated)
-            VALUES (?,?,?,?,?,?,?,?,?)
-            ON CONFLICT(team_id, tbl, row_id) DO UPDATE SET company_id = excluded.company_id, data = excluded.data,
-            deleted = excluded.deleted, seq = excluded.seq, device_id = excluded.device_id, updated = excluded.updated');
+        // INSERT OR REPLACE works on every SQLite version (ON CONFLICT ... DO UPDATE needs 3.24+, which older hosts lack)
+        $put = $db->prepare('INSERT OR REPLACE INTO sync_rows (team_id, tbl, row_id, company_id, data, deleted, seq, device_id, updated)
+            VALUES (?,?,?,?,?,?,?,?,?)');
         $owner = $db->prepare('SELECT company_id FROM sync_rows WHERE team_id = ? AND tbl = ? AND row_id = ?');
         $accepted = 0;
         $rejected = 0;

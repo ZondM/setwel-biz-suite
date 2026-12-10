@@ -183,11 +183,19 @@ export function StaffLaptops() {
               disabled={busy || !businessId || !staffName.trim() || !prefix}
               onClick={() =>
                 act(async () => {
-                  await syncNow(licence!); // make sure the business is on the server before the laptop joins
+                  // Upload the business first so the staff laptop finds it. If that fails, still make the code
+                  // and say why, so the owner can press Sync now before the staff laptop joins.
+                  let syncError = '';
+                  try {
+                    await syncNow(licence!);
+                  } catch (e) {
+                    syncError = e instanceof Error ? e.message : 'Sync failed.';
+                  }
                   const r = await createLinkCode(licence!, businessId, staffName.trim(), prefix);
                   setCode({ code: r.code, business: nameOf(businessId), name: staffName.trim() });
                   setStaffName('');
                   setPrefix('');
+                  if (syncError) setMsg(`Code made, but this laptop could not upload its books yet: ${syncError} Press "Sync now" until it says "Up to date" before the staff laptop types the code.`);
                 })
               }
             >

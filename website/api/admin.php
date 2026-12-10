@@ -142,6 +142,10 @@ if ($authed) {
   <div class="msg" style="<?= $signing ? 'background:#fde8ea;border-color:#f3b7c0;color:#8a1c2e' : '' ?>">
     <strong>Server check:</strong> <?= $signing ? 'Customers cannot activate keys. ' . e($signing) : 'Licences can be issued and the app will accept them.' ?>
   </div>
+  <?php require_once __DIR__ . '/sync-store.php'; $syncIssue = sync_problem(); ?>
+  <div class="msg" style="<?= $syncIssue ? 'background:#fde8ea;border-color:#f3b7c0;color:#8a1c2e' : '' ?>">
+    <strong>Staff laptops check:</strong> <?= $syncIssue ? 'Staff laptops cannot connect. ' . e($syncIssue) : 'Online sync works: owners can make staff-laptop codes.' ?>
+  </div>
 
   <h3>New licence (EFT payment, partner, or a favour)</h3>
   <form method="post" class="inline">

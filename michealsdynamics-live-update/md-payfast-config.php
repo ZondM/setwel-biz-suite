@@ -35,5 +35,11 @@ return [
     // Sender address for emails (an address on your domain delivers best)
     'from_email'     => 'noreply@michealsdynamics.co.za',
 
+    // "Ask us" AI assistant (optional). Paste your Anthropic API key between the quote marks.
+    // Get it at console.anthropic.com > API keys (add billing credit there first). Leave '' to keep the AI off.
+    'anthropic_api_key' => '',
+    // Most messages the AI answers per day (protects your bill). Customers can always reach a person.
+    'ai_daily_limit'    => 400,
+
     'site_url'       => 'https://michealsdynamics.co.za',
 ];

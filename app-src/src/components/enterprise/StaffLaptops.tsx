@@ -18,6 +18,7 @@ export function StaffLaptops() {
   const [businessId, setBusinessId] = useState(company?.id ?? '');
   const [staffName, setStaffName] = useState('');
   const [prefix, setPrefix] = useState('');
+  const [prefixTouched, setPrefixTouched] = useState(false);
   const [code, setCode] = useState<{ code: string; business: string; name: string } | null>(null);
   const status = syncStatus();
   const paid = licence?.mode === 'licensed' && !!licence.key && licence.key !== 'TEAM';
@@ -172,13 +173,27 @@ export function StaffLaptops() {
                 </Select>
               </Field>
               <Field label="Laptop or person">
-                <Input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder="e.g. Front desk, Thandi" />
+                <Input
+                  value={staffName}
+                  onChange={(e) => {
+                    setStaffName(e.target.value);
+                    // Suggest invoice letters from the name (e.g. "Front desk" → FD) until the owner types their own
+                    if (!prefixTouched) {
+                      const words = e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '').split(/\s+/).filter(Boolean);
+                      setPrefix((words.length > 1 ? words.map((w) => w[0]).join('') : words[0] ?? '').slice(0, 4));
+                    }
+                  }}
+                  placeholder="e.g. Front desk, Thandi"
+                />
               </Field>
-              <Field label="Invoice code (1–4 letters)">
-                <Input value={prefix} maxLength={4} onChange={(e) => setPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))} placeholder="e.g. FD" />
+              <Field label="Invoice letters (1–4)">
+                <Input value={prefix} maxLength={4} onChange={(e) => { setPrefixTouched(true); setPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')); }} placeholder="e.g. FD" />
               </Field>
             </div>
-            <p className="text-xs text-gray-500 mb-3">Its invoices are numbered with the code, e.g. INV-{prefix || 'FD'}-00001, so numbers never clash between laptops.</p>
+            <p className="text-xs text-gray-500 mb-3">
+              Invoice letters are <strong>not</strong> the connection code: they go in this laptop's invoice numbers, e.g. INV-{prefix || 'FD'}-00001, so numbers never clash between laptops. Press <strong>Make a code</strong> and Setwel shows the 8-character code to type on the staff laptop.
+            </p>
+            {(!staffName.trim() || !prefix) && <p className="text-xs text-status-overdue mb-3">Fill in {!staffName.trim() ? 'the laptop or person' : 'the invoice letters'} to make a code.</p>}
             <Button
               disabled={busy || !businessId || !staffName.trim() || !prefix}
               onClick={() =>
@@ -195,6 +210,7 @@ export function StaffLaptops() {
                   setCode({ code: r.code, business: nameOf(businessId), name: staffName.trim() });
                   setStaffName('');
                   setPrefix('');
+                  setPrefixTouched(false);
                   if (syncError) setMsg(`Code made, but this laptop could not upload its books yet: ${syncError} Press "Sync now" until it says "Up to date" before the staff laptop types the code.`);
                 })
               }

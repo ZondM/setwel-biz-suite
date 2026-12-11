@@ -112,6 +112,12 @@ function JoinStep({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState('');
 
   async function handleJoin() {
+    // A staff-laptop code never has 0, 1, O or I. All numbers usually means a staff login PIN was typed by mistake.
+    const raw = code.replace(/[^A-Z0-9]/g, '');
+    if (/^[0-9]+$/.test(raw) || /[01OI]/.test(raw)) {
+      setError("That looks like a staff login PIN, not a staff-laptop code. On the owner's laptop go to Settings → Staff laptops, fill in the three boxes under \"Add a staff laptop\" and press \"Make a code\". The code looks like ABCD-EF23 (letters and numbers, never 0 or 1).");
+      return;
+    }
     setBusy(true);
     setError('');
     try {
@@ -132,7 +138,7 @@ function JoinStep({ onBack }: { onBack: () => void }) {
       <div className="max-w-md w-full">
         <h1 className="font-display text-2xl font-extrabold text-brand-navy mb-2">Connect a staff laptop</h1>
         <p className="text-gray-600 mb-5 text-sm">
-          On the owner's laptop, go to <strong>Settings → Staff laptops</strong> and press <strong>Add a staff laptop</strong>. Type the code it shows here. This laptop will make quotes and invoices for that one business, and they appear on the owner's laptop automatically.
+          On the owner's laptop, go to <strong>Settings → Staff laptops</strong>, fill in <strong>Add a staff laptop</strong> and press <strong>Make a code</strong>. Type the 8-character code it shows (like ABCD-EF23) here. This is not the staff login PIN. This laptop will make quotes and invoices for that one business, and they appear on the owner's laptop automatically.
         </p>
         <Field label="Code from the owner">
           <Input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ABCD-EFGH" autoFocus style={{ letterSpacing: '0.15em' }} />

@@ -57,7 +57,7 @@ export function StaffSettings({ companyId }: { companyId: string }) {
       <p className="text-sm text-gray-500 mb-4">
         Give each person their own PIN. <strong>Staff</strong> can make quotes and invoices, record payments and expenses, and send reminders. They can't delete
         anything, or see profit, reports, tax, bank matching or settings. Every change is recorded in Change history with their name. Logins work on this
-        computer or phone.
+        computer or phone only. <strong>To connect a different laptop, use the Staff laptops tab instead</strong>: a PIN can't connect another laptop.
       </p>
       {users.length > 0 && (
         <table className="w-full text-sm mb-4">

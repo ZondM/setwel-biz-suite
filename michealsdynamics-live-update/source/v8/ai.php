@@ -202,7 +202,7 @@ function md_ai_handoff(array &$chat, $reason, $name = '', $contact = '', array &
             . "Reference: " . $chat['id'] . "\nOpen in admin: $base/admin/?p=chat&id=" . $chat['id'] . "\n\n--- Conversation ---\n" . md_chat_text($chat));
     }
     $text = 'Hi Micheals Dynamics, I need help (chat ref ' . substr($chat['id'], 0, 9) . ').' . ($chat['quotes'] ? ' Quote ' . end($chat['quotes']) . '.' : '');
-    $actions[] = ['type' => 'whatsapp', 'label' => 'Chat with a person on WhatsApp', 'url' => 'https://wa.me/' . preg_replace('/\D/', '', (string)($s['whatsapp'] ?? '')) . '?text=' . rawurlencode($text)];
+    $actions[] = ['type' => 'whatsapp', 'label' => 'Chat with a person on WhatsApp', 'url' => 'https://wa.me/' . preg_replace('/^0(\d{9})$/', '27$1', preg_replace('/\D/', '', (string)($s['whatsapp'] ?? ''))) . '?text=' . rawurlencode($text)];
 }
 
 /* ---------- one customer message -> assistant reply ---------- */

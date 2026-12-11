@@ -8,7 +8,7 @@ header('Cache-Control: no-store');
 function out($code, $data) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
 
 $s = md_settings();
-$wa = 'https://wa.me/' . preg_replace('/\D/', '', (string)($s['whatsapp'] ?? ''));
+$wa = 'https://wa.me/' . preg_replace('/^0(\d{9})$/', '27$1', preg_replace('/\D/', '', (string)($s['whatsapp'] ?? '')));
 $human = ['type' => 'whatsapp', 'label' => 'Chat with a person on WhatsApp', 'url' => $wa];
 
 if (version_compare(PHP_VERSION, '8.1.0', '<')) out(200, ['enabled' => false, 'reason' => 'php']);

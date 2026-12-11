@@ -8,7 +8,7 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
   var S = (window.MD && window.MD.settings) || {};
-  var waNum = String(S.whatsapp || '27747423962').replace(/\D/g, '');
+  var waNum = String(S.whatsapp || '27747423962').replace(/\D/g, '').replace(/^0(\d{9})$/, '27$1');
 
   var css = '.aus-btn{position:fixed;right:14px;bottom:72px;z-index:45;display:flex;align-items:center;gap:7px;background:#073D6D;color:#fff;border:0;' +
     'padding:10px 16px 10px 12px;border-radius:99px;font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}' +

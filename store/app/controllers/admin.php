@@ -202,6 +202,8 @@ function settings_groups(): array
             'home_description' => ['Home page description (Google)', 'textarea'],
             'ga4_id' => ['Google Analytics 4 Measurement ID', 'text', 'Looks like G-XXXXXXXXXX. Loads only after the visitor accepts cookies.'],
             'meta_pixel_id' => ['Meta (Facebook) Pixel ID', 'text', 'Numbers only. Loads only after the visitor accepts cookies.'],
+            'google_ads_id' => ['Google Ads tag ID', 'text', 'Looks like AW-1234567890 (Google Ads → Goals → Conversions → Google tag).'],
+            'google_ads_purchase_label' => ['Google Ads purchase conversion label', 'text', 'The part after the "/" in send_to, e.g. AbCdEfGh123. Sales are counted only when an order is paid.'],
         ],
     ];
 }

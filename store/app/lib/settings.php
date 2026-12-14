@@ -71,6 +71,8 @@ function setting_defaults(): array
         'google_verification' => '',
         'ga4_id' => '',
         'meta_pixel_id' => '',
+        'google_ads_id' => '',
+        'google_ads_purchase_label' => '',
         'announcement' => 'Free nationwide delivery on orders of R2 500 or more · Collection available in Cape Town',
         'home_title' => 'Setwel Africa | Printers, Ink, Toner & Office Technology in South Africa',
         'home_description' => 'Buy genuine Canon, HP, Epson, Riso and Brother printers, ink and toner cartridges, laptop bags, USB and SSD storage online. Nationwide delivery, business quotes and collection in Cape Town.',

@@ -174,12 +174,25 @@ function order_page(string $ref): void
 {
     $o = load_customer_order($ref);
     $events = [];
-    if (!empty($_GET['new']) || !empty($_GET['paid'])) {
-        $events[] = ['ga' => 'purchase', 'data' => ['transaction_id' => $o['ref'], 'currency' => 'ZAR', 'value' => (float)$o['total']], 'fb' => 'Purchase', 'fbData' => ['currency' => 'ZAR', 'value' => (float)$o['total']]];
+    $items = order_items((int)$o['id']);
+    if ($o['payment_status'] === 'paid' && empty($o['purchase_tracked_at'])) {
+        // Counted once: PayFast confirmed it, or the owner marked the EFT payment as received.
+        $events[] = ['ga' => 'purchase', 'data' => ['transaction_id' => $o['ref'], 'currency' => 'ZAR', 'value' => (float)$o['total'],
+            'shipping' => (float)$o['delivery_fee'],
+            'items' => array_map(fn($it) => ['item_id' => $it['sku'], 'item_name' => $it['name'], 'price' => (float)$it['price'], 'quantity' => (int)$it['qty']], $items)],
+            'fb' => 'Purchase', 'fbData' => ['currency' => 'ZAR', 'value' => (float)$o['total'], 'content_ids' => array_column($items, 'sku'), 'content_type' => 'product'], 'fbId' => $o['ref']];
+        q('UPDATE orders SET purchase_tracked_at = ? WHERE id = ? AND purchase_tracked_at IS NULL', [now(), $o['id']]);
+    }
+    // Back from PayFast but the payment confirmation has not arrived yet: check again for about a minute.
+    $tries = (int)($_GET['paid'] ?? 0);
+    $confirming = $o['payment_status'] !== 'paid' && $o['payment_method'] === 'payfast' && $tries > 0 && $tries <= 12;
+    if ($confirming) {
+        header('Refresh: 5; url=' . url('order/' . $o['ref'], ['t' => $o['token'], 'paid' => $tries + 1]));
     }
     render('order', [
         'o' => $o,
-        'items' => order_items((int)$o['id']),
+        'items' => $items,
+        'confirming' => $confirming,
         'history' => q_all('SELECT * FROM order_history WHERE order_id = ? ORDER BY id DESC', [$o['id']]),
         'meta' => ['title' => 'Order ' . $o['ref'], 'robots' => 'noindex', 'events' => $events],
     ]);
@@ -233,7 +246,7 @@ function order_pay(string $ref): void
 function payfast_return(): void
 {
     $o = load_customer_order((string)($_GET['ref'] ?? ''));
-    flash('success', 'Thank you! If your payment went through, your order will show as paid within a minute (refresh this page).');
+    flash('success', 'Thank you! If your payment went through, your order will show as paid within a minute.');
     redirect(url('order/' . $o['ref'], ['t' => $o['token'], 'paid' => 1]));
 }
 

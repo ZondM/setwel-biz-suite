@@ -3,6 +3,7 @@
   <div class="cart-layout">
     <div>
       <?php if (!empty($_GET['new'])): ?><div class="alert alert-success">Thank you! Your order has been placed. A confirmation email is on its way to <?= e($o['email']) ?>.</div><?php endif; ?>
+      <?php if (!empty($confirming)): ?><div class="alert alert-info" role="status">Confirming your payment with PayFast… this page updates by itself.</div><?php endif; ?>
       <h1>Order <?= e($o['ref']) ?></h1>
       <p><span class="order-status"><?= e(order_status_label($o['status'])) ?></span> <span class="muted">· placed <?= e(date('j M Y, H:i', strtotime($o['created_at']))) ?></span></p>
 

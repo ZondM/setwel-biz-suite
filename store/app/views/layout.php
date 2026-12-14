@@ -200,6 +200,8 @@ window.STORE = {
   waNumber: <?= json_encode(setting('whatsapp')) ?>,
   ga: <?= json_encode(setting('ga4_id')) ?>,
   pixel: <?= json_encode(setting('meta_pixel_id')) ?>,
+  ads: <?= json_encode(preg_match('/^AW-\d+$/', trim((string)setting('google_ads_id'))) ? trim((string)setting('google_ads_id')) : '') ?>,
+  adsLabel: <?= json_encode(preg_replace('/[^A-Za-z0-9_-]/', '', (string)setting('google_ads_purchase_label'))) ?>,
   events: <?= json_encode($meta['events'] ?? []) ?>
 };
 </script>

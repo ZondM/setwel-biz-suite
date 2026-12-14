@@ -142,15 +142,16 @@
   var getConsent = function () { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
   var cookie = $('#cookie');
   var loadTracking = function () {
-    if (S.ga && !window.gtag) {
+    if ((S.ga || S.ads) && !window.gtag) {
       var s = document.createElement('script');
       s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(S.ga);
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(S.ga || S.ads);
       document.head.appendChild(s);
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       window.gtag('js', new Date());
-      window.gtag('config', S.ga);
+      if (S.ga) window.gtag('config', S.ga);
+      if (S.ads) window.gtag('config', S.ads);
     }
     if (S.pixel && !window.fbq) {
       /* Meta Pixel base code */
@@ -160,7 +161,11 @@
     }
     (S.events || []).forEach(function (ev) {
       if (window.gtag && ev.ga) window.gtag('event', ev.ga, ev.data || {});
-      if (window.fbq && ev.fb) window.fbq('track', ev.fb, ev.fbData || {});
+      if (window.gtag && ev.ga === 'purchase' && S.ads && S.adsLabel) {
+        var d = ev.data || {};
+        window.gtag('event', 'conversion', { send_to: S.ads + '/' + S.adsLabel, value: d.value, currency: d.currency, transaction_id: d.transaction_id });
+      }
+      if (window.fbq && ev.fb) window.fbq('track', ev.fb, ev.fbData || {}, ev.fbId ? { eventID: ev.fbId } : {});
     });
   };
   if (cookie) {

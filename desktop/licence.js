@@ -9,6 +9,7 @@
  *   referral free months) are picked up without the customer doing anything.
  */
 const fs = require('fs');
+const { postJson } = require('./http');
 const path = require('path');
 const crypto = require('crypto');
 
@@ -77,21 +78,10 @@ function status() {
 }
 
 async function fetchToken(key) {
-  let res;
-  try {
-    res = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key }),
-      signal: AbortSignal.timeout(15000),
-    });
-  } catch {
-    throw new Error('Could not reach Setwel. Check your internet connection and try again.');
-  }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.token) {
+  const { status, data } = await postJson(API, { key }, 15000); // throws a plain reason when Setwel can't be reached
+  if (status < 200 || status >= 300 || !data.token) {
     // The server answered, so this isn't the customer's internet: say so, with the code for support
-    throw new Error(data.error || `Setwel's server could not check the key right now (error ${res.status}). Please WhatsApp us on 082 082 9050.`);
+    throw new Error(data.error || `Setwel's server could not check the key right now (error ${status}). Please WhatsApp us on 082 082 9050.`);
   }
   if (!readToken(data.token)) throw new Error('That licence could not be verified.');
   return data.token;

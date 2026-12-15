@@ -7,6 +7,7 @@
  * (by key, or one click from the setwel://activate link in the payment email).
  */
 const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, net, shell } = require('electron');
+const { postJson } = require('./http');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -93,16 +94,9 @@ const API_PATHS = new Set(['scan.php', 'send-email.php', 'sync.php']);
 ipcMain.handle('api:post', async (_e, apiPath, body) => {
   if (!API_PATHS.has(apiPath)) return { status: 400, data: { error: 'Unknown request.' } };
   try {
-    const res = await fetch(`${API_BASE}/${apiPath}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(120000),
-    });
-    const data = await res.json().catch(() => ({}));
-    return { status: res.status, data };
-  } catch {
-    return { status: 0, data: { error: 'No internet connection. Please try again when you are online.' } };
+    return await postJson(`${API_BASE}/${apiPath}`, body, 120000);
+  } catch (err) {
+    return { status: 0, data: { error: err.message } };
   }
 });
 

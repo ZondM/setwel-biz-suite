@@ -9,7 +9,13 @@
    Fill in the values between the quote marks. Keep every quote mark and comma.
    ===================================================================== */
 return [
-    // From PayFast: Settings > Developer Settings (or your PayFast welcome email)
+    // YOCO online card payments. Paste your Yoco SECRET key between the quote marks
+    // (Yoco App > Checkout API integration > How to connect. Starts with sk_live_ or sk_test_).
+    // When this is filled in, the website uses Yoco and ignores the PayFast lines below.
+    // Then go to Admin > Dashboard and click "Connect Yoco" once.
+    'yoco_secret_key' => '',
+
+    // From PayFast (only used if yoco_secret_key above is empty): Settings > Developer Settings (or your PayFast welcome email)
     'merchant_id'    => '',
     'merchant_key'   => '',
     // The passphrase you set in PayFast: Settings > Developer Settings > Salt Passphrase.
